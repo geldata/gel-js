@@ -23,7 +23,11 @@ const EDGEDB_PKG_ROOT =
 process.env.GEL_PKG_ROOT ??= EDGEDB_PKG_ROOT;
 process.env.EDGEDB_PKG_ROOT ??= EDGEDB_PKG_ROOT;
 const CACHE_DIR = envPaths("gel", { suffix: "" }).cache;
-const CACHED_CLI_PATH = path.join(CACHE_DIR, "/bin/gel");
+const CACHED_CLI_PATH = path.join(
+  CACHE_DIR,
+  "bin",
+  process.platform === "win32" ? "gel.exe" : "gel",
+);
 
 const SCRIPT_NAME = import.meta.url.split("/").pop() || "gel";
 
