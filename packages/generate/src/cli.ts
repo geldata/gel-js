@@ -209,6 +209,9 @@ const run = async () => {
       case "--use-resolved-codec-type":
         options.useResolvedCodecType = true;
         break;
+      case "--allow-user-specified-id":
+        options.allowUserSpecifiedId = true;
+        break;
       case "--target": {
         if (
           generator === Generator.Interfaces ||

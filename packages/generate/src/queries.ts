@@ -34,7 +34,9 @@ currently supported.`);
     console.log("   " + params.root);
   }
 
-  const { client } = params;
+  const client = params.options.allowUserSpecifiedId
+    ? params.client.withConfig({ allow_user_specified_id: true })
+    : params.client;
 
   // file mode: introspect all queries and generate one file
   // generate one query per file

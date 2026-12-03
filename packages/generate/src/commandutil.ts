@@ -17,6 +17,7 @@ export interface CommandOptions {
   updateIgnoreFile?: boolean;
   useHttpClient?: boolean;
   useResolvedCodecType?: boolean;
+  allowUserSpecifiedId?: boolean;
   future?: Partial<Record<keyof typeof defaultFutureFlags, boolean>>;
   patterns?: string[];
 }
