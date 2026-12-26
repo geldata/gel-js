@@ -345,3 +345,24 @@ describe("cli", () => {
     }
   });
 });
+
+test("combined queries are emitted in path order", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "gel-queries-"));
+  try {
+    fs.writeFileSync(path.join(dir, "zLast.edgeql"), "select 2;");
+    fs.writeFileSync(path.join(dir, "aFirst.edgeql"), "select 1;");
+    const cli = path.resolve(QBDIR, "dist/cli.js");
+    execSync(
+      `"${cli}" queries zLast.edgeql aFirst.edgeql --target ts --file combined`,
+      { cwd: dir },
+    );
+
+    const output = fs.readFileSync(path.join(dir, "combined.ts"), "utf8");
+    assert.match(
+      output,
+      /export function aFirst\([\s\S]*export function zLast\(/,
+    );
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}, 60000);
