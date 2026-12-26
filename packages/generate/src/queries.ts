@@ -56,12 +56,10 @@ currently supported.`);
 
   // generate all queries in single file
   if (params.options.file) {
-    const filesByExtension: {
-      [k: string]: ReturnType<typeof generateFiles>[number];
-    } = {};
     let wasError = false;
-    await Promise.all(
-      matches.map(async (p) => {
+    // Analyze concurrently, then merge in path order regardless of completion time.
+    const results = await Promise.all(
+      matches.sort().map(async (p) => {
         const prettyPath = "./" + path.posix.relative(root, p);
 
         try {
@@ -70,30 +68,34 @@ currently supported.`);
             useResolvedCodecType: params.options.useResolvedCodecType,
           });
           console.log(`   ${prettyPath}`);
-          const files = generateFiles({
+          return generateFiles({
             target: params.options.target!,
             path: p,
             types,
           });
-          for (const f of files) {
-            if (!filesByExtension[f.extension]) {
-              filesByExtension[f.extension] = f;
-            } else {
-              filesByExtension[f.extension]!.contents += `\n\n` + f.contents;
-              filesByExtension[f.extension]!.imports = filesByExtension[
-                f.extension
-              ]!.imports.merge(f.imports);
-            }
-          }
         } catch (err) {
           wasError = true;
           console.log(
             `Error in file '${prettyPath}': ${(err as Error).toString()}`,
           );
+          return [];
         }
       }),
     );
     if (!wasError) {
+      const filesByExtension: {
+        [k: string]: ReturnType<typeof generateFiles>[number];
+      } = {};
+      for (const f of results.flat()) {
+        if (!filesByExtension[f.extension]) {
+          filesByExtension[f.extension] = f;
+        } else {
+          filesByExtension[f.extension]!.contents += `\n\n` + f.contents;
+          filesByExtension[f.extension]!.imports = filesByExtension[
+            f.extension
+          ]!.imports.merge(f.imports);
+        }
+      }
       console.log(
         `Generating query file${
           Object.keys(filesByExtension).length > 1 ? "s" : ""
